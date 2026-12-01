@@ -21,20 +21,22 @@ import type {
   StockItem,
   RawItem,
 } from '../types';
-import { canPickFloor, getUserRoles, type UserFloor } from '../lib/auth';
+import { canPickFloor, type UserFloor } from '../lib/auth';
 
 async function fetchAll<T>(fetchFunction: (page: number) => Promise<{ data: T[], totalPages: number }>): Promise<T[]> {
-  // The first page says how many pages there are; the rest are loaded together, not one by one
-  const first = await fetchFunction(0);
-  const rest = await Promise.all(
-    Array.from({ length: Math.max(0, first.totalPages - 1) }, (_, i) => fetchFunction(i + 1))
-  );
-  return [first, ...rest].flatMap(result => result.data || []);
-}
+  let allItems: T[] = [];
+  let currentPage = 0;
+  let totalPages = 1;
 
-// The last dashboard loaded in this tab, shown at once on the next visit while fresh data loads
-let cachedDashboard: { key: string; data: FullDashboardData } | null = null;
-const cacheKey = () => getUserRoles().join(',');
+  while (currentPage < totalPages) {
+    const result = await fetchFunction(currentPage);
+    allItems = allItems.concat(result.data);
+    totalPages = result.totalPages;
+    currentPage++;
+  }
+
+  return allItems;
+}
 
 // Dashboard Types
 export interface KeyMetrics {
@@ -190,17 +192,7 @@ export const dashboardApi = {
     };
   },
 
-  getCachedDashboard: (): FullDashboardData | null =>
-    cachedDashboard && cachedDashboard.key === cacheKey() ? cachedDashboard.data : null,
-
   getFullDashboard: async (): Promise<FullDashboardData> => {
-    const key = cacheKey();
-    const result = await dashboardApi.buildFullDashboard();
-    cachedDashboard = { key, data: result };
-    return result;
-  },
-
-  buildFullDashboard: async (): Promise<FullDashboardData> => {
     const data = await dashboardApi.fetchAllData();
     const {
       groundFloorOrders,

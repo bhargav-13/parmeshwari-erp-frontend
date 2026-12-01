@@ -76,6 +76,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose, collapsed, onToggleC
         { path: '/cashflow', icon: <img src={InvoiceIcon} alt='Cashflow' />, label: 'Cashflow' },
     { path: '/crm', icon: <img src={CRMSSVG} alt='CRM' />, label: 'CRM & Sales' },
     { path: '/party-master', icon: <img src={ProfileSVG} alt='Party Master' />, label: 'Party Master' },
+    { path: '/electric', icon: <img src={SettingIcon} alt='Electric' />, label: 'Electric' },
     { path: '/casting', icon: <img src={SubcontractIcon} alt='Casting' />, label: 'Casting' },
     { path: '/purchase', icon: <img src={OrderIcon} alt='Purchase' />, label: 'Purchase' },
     { path: '/rejection', icon: <img src={SettingIcon} alt='Rejection' />, label: 'Rejection' },
