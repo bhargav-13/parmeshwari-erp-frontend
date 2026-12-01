@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   LineChart,
   Line,
@@ -344,34 +344,37 @@ const PIE_COLORS = [
 ];
 
 const DashboardPage: React.FC = () => {
+  // The last loaded dashboard shows at once; fresh data replaces it when it arrives
   const [dashboardData, setDashboardData] = useState<FullDashboardData | null>(
-    null
+    () => dashboardApi.getCachedDashboard()
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [updatedAt, setUpdatedAt] = useState(() => new Date());
   const [activeTab, setActiveTab] = useState<
     "overview" | "orders" | "inventory" | "payments"
   >("overview");
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setIsLoading(true);
-        setError(null);
-        const data = await dashboardApi.getFullDashboard();
-        setDashboardData(data);
-      } catch (err) {
-        console.error("Failed to fetch dashboard data:", err);
-        setError("Failed to load dashboard data. Please try again.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchDashboardData();
+  const fetchDashboardData = useCallback(async () => {
+    try {
+      setIsLoading(true);
+      setError(null);
+      const data = await dashboardApi.getFullDashboard();
+      setDashboardData(data);
+      setUpdatedAt(new Date());
+    } catch (err) {
+      console.error("Failed to fetch dashboard data:", err);
+      setError("Failed to load dashboard data. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  if (isLoading) {
+  useEffect(() => {
+    fetchDashboardData();
+  }, [fetchDashboardData]);
+
+  if (isLoading && !dashboardData) {
     return (
       <div className="dashboard-loading">
         <div className="loading-spinner"></div>
@@ -380,12 +383,12 @@ const DashboardPage: React.FC = () => {
     );
   }
 
-  if (error) {
+  if (error && !dashboardData) {
     return (
       <div className="dashboard-error">
         <div className="error-icon">!</div>
         <p>{error}</p>
-        <button onClick={() => window.location.reload()}>Retry</button>
+        <button onClick={fetchDashboardData}>Retry</button>
       </div>
     );
   }
@@ -415,16 +418,17 @@ const DashboardPage: React.FC = () => {
         <div className="dashboard-header-right">
           <div className="last-updated">
             Last updated:{" "}
-            {new Date().toLocaleTimeString("en-IN", {
+            {updatedAt.toLocaleTimeString("en-IN", {
               hour: "2-digit",
               minute: "2-digit",
             })}
           </div>
           <button
             className="refresh-btn"
-            onClick={() => window.location.reload()}
+            onClick={fetchDashboardData}
+            disabled={isLoading}
           >
-            Refresh
+            {isLoading ? "Refreshing..." : "Refresh"}
           </button>
         </div>
       </div>
