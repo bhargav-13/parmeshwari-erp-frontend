@@ -23,7 +23,6 @@ import PaymentReminderFirstFloorPage from './pages/PaymentReminderFirstFloorPage
 import KevinScrapPage from './pages/KevinScrapPage';
 import JayeshScrapPage from './pages/JayeshScrapPage';
 import PartyMasterPage from './pages/PartyMasterPage';
-import ElectricPage from './pages/ElectricPage';
 import CastingPage from './pages/CastingPage';
 import ForgingPage from './pages/ForgingPage';
 import ForgingPartyStockPage from './pages/ForgingPartyStockPage';
@@ -86,7 +85,6 @@ function App() {
             <Route path="scrap/kevin" element={<KevinScrapPage />} />
             <Route path="scrap/jayesh" element={<JayeshScrapPage />} />
             <Route path="party-master" element={<PartyMasterPage />} />
-            <Route path="electric" element={<ElectricPage />} />
             <Route path="casting" element={<CastingPage />} />
             <Route path="forging" element={<ForgingPage />} />
             <Route path="forging/party-stock" element={<ForgingPartyStockPage />} />
@@ -94,6 +92,8 @@ function App() {
             <Route path="rejection" element={<RejectionPage />} />
             <Route path="cashflow" element={<CashflowPage />} />
             <Route path="settings" element={<UsersSettingsPage />} />
+            {/* A removed or mistyped page (an old /electric bookmark) goes to the dashboard */}
+            <Route path="*" element={<Navigate to="/dashboard" replace />} />
           </Route>
         </Routes>
       </Router>
