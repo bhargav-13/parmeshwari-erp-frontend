@@ -41,6 +41,20 @@ export default class PackagingType {
 
     
         /**
+         * value: "PETI_WITH_THELI"
+         * @const
+         */
+        "PETI_WITH_THELI" = "PETI_WITH_THELI";
+
+    
+        /**
+         * value: "BOX"
+         * @const
+         */
+        "BOX" = "BOX";
+
+    
+        /**
          * value: "DRUM"
          * @const
          */
