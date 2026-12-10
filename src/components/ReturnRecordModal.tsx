@@ -18,6 +18,8 @@ const PACKAGING_WEIGHTS: Record<PackagingType, number | null> = {
   [PackagingType.BAG]: 75, // 75 gm (0.075 KG)
   [PackagingType.FOAM]: 150, // 150 gm
   [PackagingType.PETI]: 1200, // 1200 gm
+  [PackagingType.PETI_WITH_THELI]: 1500, // 1500 gm
+  [PackagingType.BOX]: 1500, // 1500 gm
   [PackagingType.DRUM]: null, // Manual input
 };
 

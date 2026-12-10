@@ -79,6 +79,8 @@ export const PackagingType = {
   BAG: 'BAG',
   FOAM: 'FOAM',
   PETI: 'PETI',
+  PETI_WITH_THELI: 'PETI_WITH_THELI',
+  BOX: 'BOX',
   DRUM: 'DRUM',
 } as const;
 

@@ -11,6 +11,8 @@ const PACKAGING_WEIGHTS_KG: Record<PackagingType, number | null> = {
   [PackagingType.BAG]: 0.075,
   [PackagingType.FOAM]: 0.150,
   [PackagingType.PETI]: 1.200,
+  [PackagingType.PETI_WITH_THELI]: 1.500,
+  [PackagingType.BOX]: 1.500,
   [PackagingType.DRUM]: null,
 };
 
@@ -411,6 +413,8 @@ const CromeModal: React.FC<CromeModalProps> = ({ subcontractingId, subcontractin
                       <option value={PackagingType.BAG}>Bag</option>
                       <option value={PackagingType.FOAM}>Foam</option>
                       <option value={PackagingType.PETI}>Peti</option>
+                      <option value={PackagingType.PETI_WITH_THELI}>Peti with Theli</option>
+                      <option value={PackagingType.BOX}>Box</option>
                       <option value={PackagingType.DRUM}>Drum</option>
                     </select>
                     <input
