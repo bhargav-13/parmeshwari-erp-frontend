@@ -52,6 +52,10 @@ export const accountsApi = {
   recordReceipt: (partyId: number, body: PaymentReceiptRequest): Promise<PaymentReceipt> =>
     apiClient.post(`/api/v1/payments/accounts/${partyId}/receipts`, body).then((r) => r.data),
 
+  /** WhatsApp the party its pending amount with the statement PDF attached. */
+  sendWhatsAppReminder: (partyId: number): Promise<void> =>
+    apiClient.post(`/api/v1/payments/accounts/${partyId}/whatsapp-reminder`).then(() => undefined),
+
   /** Owner only */
   deleteReceipt: (receiptId: number): Promise<void> =>
     apiClient.delete(`/api/v1/payments/receipts/${receiptId}`).then(() => undefined),
