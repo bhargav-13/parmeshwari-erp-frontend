@@ -1045,6 +1045,8 @@ export interface AccountSide {
 export interface PartyAccountSummary {
   partyId: number;
   partyName: string;
+  /** From the party master; WhatsApp reminders go here */
+  whatsappNo?: string | null;
   partyFloor?: PaymentFloor | null;
   orderCount: number;
   official: AccountSide;

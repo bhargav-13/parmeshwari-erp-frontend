@@ -864,6 +864,7 @@
 }
 
 .pr-receive,
+.pr-whatsapp,
 .pr-open {
   height: var(--control-height-sm);
   padding: 0 12px;
@@ -888,6 +889,23 @@
   border-color: var(--border);
   background: var(--surface-muted);
   color: var(--text-subtle);
+}
+
+.pr-whatsapp {
+  border: 1px solid #128c4b;
+  background: #e7f7ee;
+  color: #128c4b;
+}
+
+.pr-whatsapp:hover:not(:disabled) {
+  background: #c9eed8;
+}
+
+.pr-whatsapp:disabled {
+  border-color: var(--border);
+  background: var(--surface-muted);
+  color: var(--text-subtle);
+  cursor: not-allowed;
 }
 
 .pr-open {

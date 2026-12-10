@@ -575,6 +575,28 @@ paths:
       security:
         - oauth2: [ ]
 
+  /api/v1/payments/accounts/{partyId}/whatsapp-reminder:
+    post:
+      tags:
+        - Payments
+      operationId: sendPartyWhatsAppReminder
+      summary: Send the party a WhatsApp payment reminder with its statement PDF
+      parameters:
+        - name: partyId
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        '204':
+          description: Reminder sent
+        '400':
+          description: No WhatsApp number, nothing due, WhatsApp turned off, or Twilio rejected it
+        '404':
+          description: Party not found
+      security:
+        - oauth2: [ ]
   /api/v1/payments/accounts/{partyId}/receipts:
     post:
       tags:
@@ -1021,6 +1043,8 @@ components:
           type: integer
           format: int64
         partyName:
+          type: string
+        whatsappNo:
           type: string
         partyFloor:
           $ref: '#/components/schemas/FloorEnum'

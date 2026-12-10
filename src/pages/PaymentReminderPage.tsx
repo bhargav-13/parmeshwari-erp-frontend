@@ -36,6 +36,21 @@ const PaymentReminderPage: React.FC<PaymentReminderPageProps> = ({ floor }) => {
   const [sort, setSort] = useState<Sort>('due');
   const [openParty, setOpenParty] = useState<{ partyId: number; name: string; receive: boolean } | null>(null);
   const [allStatementsOpen, setAllStatementsOpen] = useState(false);
+  const [whatsAppSendingId, setWhatsAppSendingId] = useState<number | null>(null);
+
+  // WhatsApp the party its pending amount with the statement PDF attached
+  const sendWhatsApp = async (party: PartyAccountSummary) => {
+    if (!window.confirm(`Send ${party.partyName} a WhatsApp reminder for ${formatMoney(party.totalDue)} with the statement PDF to ${party.whatsappNo}?`)) return;
+    try {
+      setWhatsAppSendingId(party.partyId);
+      await accountsApi.sendWhatsAppReminder(party.partyId);
+      window.alert(`WhatsApp reminder sent to ${party.partyName}.`);
+    } catch (err) {
+      window.alert(errorMessage(err, 'Could not send the WhatsApp reminder.'));
+    } finally {
+      setWhatsAppSendingId(null);
+    }
+  };
 
   const load = useCallback(async () => {
     try {
@@ -238,6 +253,19 @@ const PaymentReminderPage: React.FC<PaymentReminderPageProps> = ({ floor }) => {
                           >
                             Receive
                           </button>
+                          {!settled && (
+                            <button
+                              type="button"
+                              className="pr-whatsapp"
+                              title={r.whatsappNo
+                                ? `WhatsApp reminder with statement to ${r.whatsappNo}`
+                                : 'Add a WhatsApp number in Party Master first'}
+                              disabled={!r.whatsappNo || whatsAppSendingId === r.partyId}
+                              onClick={() => sendWhatsApp(r)}
+                            >
+                              {whatsAppSendingId === r.partyId ? 'Sending...' : 'WhatsApp'}
+                            </button>
+                          )}
                           <button
                             type="button"
                             className="pr-open"
