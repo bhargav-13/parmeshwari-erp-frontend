@@ -441,6 +441,8 @@ const ReturnRecordModal: React.FC<ReturnRecordModalProps> = ({ subcontract, init
                     <option value={PackagingType.BAG}>Bag (75 gm)</option>
                     <option value={PackagingType.FOAM}>Foam (150 gm)</option>
                     <option value={PackagingType.PETI}>Peti (1200 gm)</option>
+                    <option value={PackagingType.PETI_WITH_THELI}>Peti with Theli (1500 gm)</option>
+                    <option value={PackagingType.BOX}>Box (1500 gm)</option>
                     <option value={PackagingType.DRUM}>Drum (Manual)</option>
                   </select>
                   {row.packagingType === PackagingType.DRUM && (
