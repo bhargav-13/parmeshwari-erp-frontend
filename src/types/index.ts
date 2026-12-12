@@ -139,7 +139,48 @@ export interface SubReturn {
   returnType: ReturnType;
   returnRemark?: string | null;
   rejectionStock?: number | null;
+  /** Changes made to this return's rejection kg, oldest first */
+  rejectionEdits?: SubRejectionEdit[];
   netReturnStock?: number;
+}
+
+/** One change of a rejection's kg */
+export interface SubRejectionEdit {
+  kgBefore: number;
+  kgAfter: number;
+  changedAt?: string | null; // India time, yyyy-MM-ddTHH:mm:ss
+  changedBy?: string | null;
+}
+
+/** A dated rejection of a job work that is not part of a return */
+export interface SubRejectionEntry {
+  rejectionId: number;
+  rejectionDate: string;
+  rejectionStock: number;
+  remark?: string | null;
+  rejectionEdits?: SubRejectionEdit[];
+}
+
+export interface SubRejectionEntryRequest {
+  rejectionDate: string;
+  rejectionStock: number;
+  remark?: string | null;
+}
+
+/** One line of a job work's rejection history */
+export interface SubRejectionHistory {
+  id: number;
+  source: 'RETURN' | 'ENTRY' | 'RATE';
+  refId?: number | null;
+  action: 'ADDED' | 'EDITED' | 'DELETED';
+  entryDate?: string | null;
+  kgBefore?: number | null;
+  kgAfter?: number | null;
+  rateBefore?: number | null;
+  rateAfter?: number | null;
+  note?: string | null;
+  changedBy?: string | null;
+  changedAt?: string | null;
 }
 
 export interface SubSendRequest {
@@ -181,16 +222,17 @@ export interface Subcontracting {
   availableStockForCrome?: number;
   canCreateCrome?: boolean;
   returnsRejectionStock?: number; // sum of the rejection on the returns
-  rejectionStock?: number; // kg in effect: set by hand, else the returns' total
-  rejectionStockManual?: boolean;
+  entriesRejectionStock?: number; // sum of the dated rejections
+  subRejections?: SubRejectionEntry[]; // dated rejections that are not part of a return
+  rejectionStock?: number; // total kg: the returns' rejection + the dated rejections
+  rejectionStockManual?: boolean; // the job work has dated rejections
   rejectionPrice?: number; // rate in effect: set by hand, else the market price
   rejectionPriceManual?: boolean;
   rejectionAmount?: number; // kg x rate, deducted from the job pay
 }
 
-// null puts the kg / rate back to the default (returns' total / market price)
+// null puts the rate back to the market price
 export interface SubRejectionRequest {
-  rejectionStock: number | null;
   rejectionPrice: number | null;
 }
 
@@ -561,6 +603,10 @@ export interface SubcontractReturnEntry {
   grossStock: number;
   elements?: string | null; // this return's packaging ("2 PETI, 9 FOAM")
   rejectionStock: number;
+  /** A dated rejection that is not a return: no stock, elements or net weight */
+  rejectionOnly?: boolean;
+  /** Changes made to this row's rejection kg, oldest first */
+  rejectionEdits?: SubRejectionEdit[];
   netStock: number;
   remark?: string | null;
 }

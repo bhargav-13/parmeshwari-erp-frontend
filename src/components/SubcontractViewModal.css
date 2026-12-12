@@ -396,3 +396,13 @@
   font-size: 11px;
   color: #c0392b;
 }
+
+.subcontract-entries-table .rejection-edit-note {
+  font-size: 11px;
+  color: #b45309;
+  white-space: nowrap;
+}
+
+.subcontract-entries-table tr.rejection-only-row td {
+  background: #fff8f6;
+}

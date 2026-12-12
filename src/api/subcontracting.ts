@@ -6,6 +6,8 @@ import type {
   SubReturnRequest,
   SubSendRequest,
   SubRejectionRequest,
+  SubRejectionEntryRequest,
+  SubRejectionHistory,
   PaginatedResult,
   SubcontractingBySubcontractInfo,
   SubcontractingBySubcontractList,
@@ -114,9 +116,31 @@ export const subcontractingApi = {
     return response.data;
   },
 
-  // Set the job work's rejection kg / rate by hand (null = back to the default)
+  // Set the job work's rejection rate by hand (null = back to the market price)
   updateRejection: async (id: number, data: SubRejectionRequest): Promise<Subcontracting> => {
     const response = await apiClient.put<Subcontracting>(`/api/v1/subcontracting/${id}/rejection`, data);
+    return response.data;
+  },
+
+  // Add a dated rejection that is not part of a return
+  addRejectionEntry: async (id: number, data: SubRejectionEntryRequest): Promise<Subcontracting> => {
+    const response = await apiClient.post<Subcontracting>(`/api/v1/subcontracting/${id}/rejections`, data);
+    return response.data;
+  },
+
+  updateRejectionEntry: async (id: number, rejectionId: number, data: SubRejectionEntryRequest): Promise<Subcontracting> => {
+    const response = await apiClient.put<Subcontracting>(`/api/v1/subcontracting/${id}/rejections/${rejectionId}`, data);
+    return response.data;
+  },
+
+  deleteRejectionEntry: async (id: number, rejectionId: number): Promise<Subcontracting> => {
+    const response = await apiClient.delete<Subcontracting>(`/api/v1/subcontracting/${id}/rejections/${rejectionId}`);
+    return response.data;
+  },
+
+  // Every change made to the job work's rejection, newest first
+  getRejectionHistory: async (id: number): Promise<SubRejectionHistory[]> => {
+    const response = await apiClient.get<SubRejectionHistory[]>(`/api/v1/subcontracting/${id}/rejection-history`);
     return response.data;
   },
 

@@ -1,5 +1,5 @@
 import { format } from 'date-fns';
-import type { Subcontracting, SubReturn, SubSend } from '../types';
+import type { Subcontracting, SubRejectionEdit, SubRejectionEntry, SubReturn, SubSend } from '../types';
 
 /** Months as 'yyyy-MM', both ends included. null = all time. */
 export interface MonthRange {
@@ -31,9 +31,18 @@ const returnNet = (r: SubReturn): number => {
 
 const round3 = (v: number) => Math.round(v * 1000) / 1000;
 
+/** "14.000 → 14.500 kg, edited 05-10-2026" for each change of a rejection's kg */
+export const rejectionEditNotes = (edits?: SubRejectionEdit[] | null): string[] =>
+  (edits || []).map((e) => {
+    const on = e.changedAt ? `, edited ${format(new Date(e.changedAt), 'dd-MM-yyyy')}` : '';
+    return `${e.kgBefore.toFixed(3)} → ${e.kgAfter.toFixed(3)} kg${on}`;
+  });
+
 export interface PeriodTotals {
   sends: SubSend[];
   returns: SubReturn[];
+  /** Dated rejections (not part of a return) made in the range */
+  rejections: SubRejectionEntry[];
   sentStock: number;
   avgPrice: number;
   avgJobWork: number;
@@ -44,13 +53,14 @@ export interface PeriodTotals {
   rejectionKg: number;
   rejectionRate: number;
   rejectionAmount: number;
-  /** The rejection kg was set by hand on the order (only applied for all time) */
+  /** Some of the rejection is dated rejections, not on a return */
   rejectionManual: boolean;
 }
 
 /**
- * Sent lots, returns and the money worked out from them, for the lots sent and the returns
- * made in the range. With no range (all time) the order's own totals are used as they are.
+ * Sent lots, returns, rejections and the money worked out from them, for the lots sent, the
+ * returns made and the rejections dated in the range — the same rule the statement uses. With no
+ * range (all time) the order's own totals are used as they are.
  */
 export function subcontractTotals(sc: Subcontracting, range: MonthRange | null): PeriodTotals {
   const allSends: SubSend[] = sc.subSends && sc.subSends.length > 0
@@ -58,14 +68,21 @@ export function subcontractTotals(sc: Subcontracting, range: MonthRange | null):
     // Orders from before sent lots were kept: the whole order is one lot on its order date
     : [{ sendDate: sc.orderDate, sentStock: sc.sentStock, price: sc.price, jobWorkPay: sc.jobWorkPay } as SubSend];
   const allReturns = sc.subReturns || [];
+  const allRejections = sc.subRejections || [];
+  const kgOf = (returns: SubReturn[], rejections: SubRejectionEntry[]) =>
+    round3(
+      returns.reduce((s, r) => s + (r.rejectionStock || 0), 0) +
+        rejections.reduce((s, r) => s + (r.rejectionStock || 0), 0)
+    );
   const rejectionRate = sc.rejectionPrice ?? sc.price ?? 0;
 
   if (!range) {
     const netReturned = round3(sc.totalNetReturnStock ?? allReturns.reduce((s, r) => s + returnNet(r), 0));
-    const rejectionKg = sc.rejectionStock ?? allReturns.reduce((s, r) => s + (r.rejectionStock || 0), 0);
+    const rejectionKg = sc.rejectionStock ?? kgOf(allReturns, allRejections);
     return {
       sends: allSends,
       returns: allReturns,
+      rejections: allRejections,
       sentStock: sc.sentStock,
       avgPrice: sc.price,
       avgJobWork: sc.jobWorkPay,
@@ -75,8 +92,8 @@ export function subcontractTotals(sc: Subcontracting, range: MonthRange | null):
       usedStock: round3(sc.sentStock - netReturned),
       rejectionKg,
       rejectionRate,
-      rejectionAmount: sc.rejectionAmount ?? rejectionKg * (sc.price || 0),
-      rejectionManual: !!sc.rejectionStockManual,
+      rejectionAmount: sc.rejectionAmount ?? rejectionKg * rejectionRate,
+      rejectionManual: allRejections.length > 0,
     };
   }
 
@@ -86,10 +103,12 @@ export function subcontractTotals(sc: Subcontracting, range: MonthRange | null):
   const totalValue = sends.reduce((s, x) => s + (x.sentStock || 0) * (x.price || 0), 0);
   const grossJobPay = sends.reduce((s, x) => s + (x.sentStock || 0) * (x.jobWorkPay || 0), 0);
   const netReturned = round3(returns.reduce((s, r) => s + returnNet(r), 0));
-  const rejectionKg = round3(returns.reduce((s, r) => s + (r.rejectionStock || 0), 0));
+  const rejections = allRejections.filter((r) => inRange(r.rejectionDate, range));
+  const rejectionKg = kgOf(returns, rejections);
   return {
     sends,
     returns,
+    rejections,
     sentStock,
     avgPrice: sentStock > 0 ? totalValue / sentStock : 0,
     avgJobWork: sentStock > 0 ? grossJobPay / sentStock : 0,
@@ -100,6 +119,6 @@ export function subcontractTotals(sc: Subcontracting, range: MonthRange | null):
     rejectionKg,
     rejectionRate,
     rejectionAmount: rejectionKg * rejectionRate,
-    rejectionManual: false,
+    rejectionManual: rejections.length > 0,
   };
 }

@@ -442,3 +442,122 @@
   border-top: 1px solid var(--border);
   font-weight: 600;
 }
+
+/* ---------- Rejection popup: dated rejections and their history ---------- */
+.rejection-entries {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.rejection-entries th,
+.rejection-entries td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.rejection-entries th {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.rejection-entries .num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rejection-entries tfoot td {
+  font-weight: 600;
+  border-bottom: none;
+}
+
+.rejection-entries tr.editing td {
+  background: #fff8e6;
+}
+
+.rejection-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.rejection-edit-note {
+  font-size: 11px;
+  color: #b45309;
+  white-space: nowrap;
+}
+
+.rejection-empty {
+  padding: 10px 8px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.rejection-row-actions {
+  white-space: nowrap;
+  text-align: right;
+}
+
+.rejection-row-actions .icon-button {
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.rejection-add {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+}
+
+.rejection-add-title {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rejection-add-actions,
+.rejection-rate-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.rejection-history-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #1d6fb8;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rejection-history-table {
+  margin-top: 8px;
+  font-size: 12px;
+}
+
+.rejection-rate-row .form-input {
+  flex: 1;
+}
+
+.rejection-rate-row .save-button,
+.rejection-add-actions .save-button,
+.rejection-add-actions .cancel-button {
+  width: auto;
+  flex: none;
+  white-space: nowrap;
+  padding-left: 18px;
+  padding-right: 18px;
+}
+
+.rejection-entries td:first-child {
+  white-space: nowrap;
+}
