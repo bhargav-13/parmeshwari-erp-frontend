@@ -887,3 +887,13 @@
   font-size: 13px;
   padding: 6px 0;
 }
+
+/* Dated rejections listed among the returns, and the "14.000 → 14.500 kg, edited" notes */
+.subcontracting-card .sc-rejection-row {
+  background: #fff8f6;
+}
+
+.subcontracting-card .sc-edit-note {
+  color: #b45309;
+  font-size: 11px;
+}

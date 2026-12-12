@@ -5,6 +5,7 @@ import type {
   SubcontractSentEntry,
   SubcontractReturnEntry,
 } from '../types';
+import { rejectionEditNotes } from '../utils/subcontractPeriod';
 import Loading from './Loading';
 import './SubcontractViewModal.css';
 import DateInput from './DateInput';
@@ -102,7 +103,7 @@ const SubcontractViewModal: React.FC<SubcontractViewModalProps> = ({
   const returns: SubcontractReturnEntry[] = data?.returnEntries ?? [];
   const sentMonths = byMonth(sent);
   const returnMonths = byMonth(returns);
-  // A rejection set by hand on the job work is not on any one return; it shows in the totals
+  // Dated rejections that are not part of a return are rows of their own among the returns
   const showRejection = returns.some((r) => (r.rejectionStock || 0) > 0);
 
   return (
@@ -280,15 +281,20 @@ const SubcontractViewModal: React.FC<SubcontractViewModalProps> = ({
                       {returnMonths.map((month) => (
                         <React.Fragment key={month.key}>
                           {month.rows.map((row, index) => (
-                            <tr key={`${month.key}-${index}`}>
+                            <tr key={`${month.key}-${index}`} className={row.rejectionOnly ? 'rejection-only-row' : undefined}>
                               <td>{formatDate(row.date)}</td>
                               <td>{row.itemName || '-'}</td>
-                              <td className="num">{formatNumber(row.grossStock, ' kg')}</td>
-                              <td>{row.elements || '-'}</td>
+                              <td className="num">{row.rejectionOnly ? '-' : formatNumber(row.grossStock, ' kg')}</td>
+                              <td>{row.rejectionOnly ? 'Rejection' : row.elements || '-'}</td>
                               {showRejection && (
-                                <td className="num">{row.rejectionStock ? formatNumber(row.rejectionStock, ' kg') : '-'}</td>
+                                <td className="num">
+                                  {row.rejectionStock ? formatNumber(row.rejectionStock, ' kg') : '-'}
+                                  {rejectionEditNotes(row.rejectionEdits).map((note, i) => (
+                                    <div key={i} className="rejection-edit-note">{note}</div>
+                                  ))}
+                                </td>
                               )}
-                              <td className="num net-weight-cell">{formatNumber(row.netStock, ' kg')}</td>
+                              <td className="num net-weight-cell">{row.rejectionOnly ? '-' : formatNumber(row.netStock, ' kg')}</td>
                               <td className="remark-cell">{row.remark || '-'}</td>
                             </tr>
                           ))}

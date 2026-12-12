@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { format } from 'date-fns';
 import { subcontractingApi } from '../api/subcontracting';
-import type { Subcontracting, SubRejectionRequest } from '../types';
+import type { Subcontracting } from '../types';
 import Loading from '../components/Loading';
 import RejectionModal from '../components/RejectionModal';
 import SearchIcon from '../assets/search.svg';
@@ -21,8 +21,8 @@ interface RejectionRow {
   orderDate: string; // yyyy-mm-dd
   returnRejections: number[]; // rejection kg on each return
   returnsTotal: number;
-  rejection: number; // in effect: set by hand, else the returns' total
-  manual: boolean;
+  rejection: number; // total: on the returns + the dated rejections
+  manual: boolean; // has dated rejections
   rate: number;
   amount: number;
 }
@@ -82,13 +82,6 @@ const SubcontractRejectionPage: React.FC = () => {
   useEffect(() => {
     fetchRows();
   }, [fetchRows]);
-
-  const handleSave = async (data: SubRejectionRequest) => {
-    if (!editing) return;
-    await subcontractingApi.updateRejection(editing.subcontractingId, data);
-    setEditing(null);
-    fetchRows();
-  };
 
   const contractors = useMemo(
     () => Array.from(new Set(rows.map((r) => r.contractorName))).sort((a, b) => a.localeCompare(b)),
@@ -219,7 +212,11 @@ const SubcontractRejectionPage: React.FC = () => {
                   </td>
                   <td className="rejection-qty">
                     {formatQty(r.rejection)}
-                    {r.manual && <span className="rejection-edited-tag">edited</span>}
+                    {r.manual && (
+                      <span className="rejection-edited-tag" title="Includes dated rejections that are not on a return">
+                        + {formatQty(r.subcontract.entriesRejectionStock || 0)} dated
+                      </span>
+                    )}
                   </td>
                   <td>₹{formatMoney(r.rate)}</td>
                   <td className="rejection-qty">- ₹{formatMoney(r.amount)}</td>
@@ -252,7 +249,7 @@ const SubcontractRejectionPage: React.FC = () => {
       </div>
 
       {editing && (
-        <RejectionModal subcontract={editing} onClose={() => setEditing(null)} onSubmit={handleSave} />
+        <RejectionModal subcontract={editing} onClose={() => { setEditing(null); fetchRows(); }} onChanged={() => undefined} />
       )}
     </div>
   );

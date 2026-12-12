@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { format } from 'date-fns';
-import type { Crome, Subcontracting, SubReturn, SubReturnRequest, SubOrderRequest, SubRejectionRequest, SubSend, SubSendRequest } from '../types';
+import type { Crome, Subcontracting, SubReturn, SubReturnRequest, SubOrderRequest, SubSend, SubSendRequest } from '../types';
 import { SubcontractingStatus } from '../types';
 import { subcontractingApi } from '../api/subcontracting';
 import { cromeApi } from '../api/crome';
@@ -13,7 +13,7 @@ import DeleteImpactDialog from './DeleteImpactDialog';
 import EditIcon from '../assets/edit.svg';
 import DeleteIcon from '../assets/delete.svg';
 import ReturnIcon from '../assets/return.svg';
-import { subcontractTotals, type MonthRange } from '../utils/subcontractPeriod';
+import { rejectionEditNotes, subcontractTotals, type MonthRange } from '../utils/subcontractPeriod';
 import './SubcontractingCard.css';
 import '../styles/StatusDropdown.css';
 
@@ -77,9 +77,11 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
   const usedStock = totals.usedStock;
   const totalAmount = totals.totalValue;
   const rejectionKg = totals.rejectionKg;
-  // The Rejection button edits the order's rejection, so it shows the order's total
+  // The Rejection button opens the whole job work's rejection, so it shows the order's total
   const orderRejectionKg = subcontract.rejectionStock
-    ?? allSubReturns.reduce((sum, r) => sum + (r.rejectionStock || 0), 0);
+    ?? allSubReturns.reduce((sum, r) => sum + (r.rejectionStock || 0), 0)
+      + (subcontract.subRejections || []).reduce((sum, r) => sum + (r.rejectionStock || 0), 0);
+  const periodRejections = totals.rejections;
   const rejectionAmount = totals.rejectionAmount;
   const grossJobPay = totals.grossJobPay;
 
@@ -123,12 +125,6 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
       console.error('Error returning record:', error);
       throw error;
     }
-  };
-
-  const handleUpdateRejection = async (data: SubRejectionRequest) => {
-    await subcontractingApi.updateRejection(subcontract.subcontractingId, data);
-    setIsRejectionModalOpen(false);
-    onRefresh();
   };
 
   const handleUpdateReturn = async (data: SubReturnRequest) => {
@@ -365,7 +361,6 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
                   <div className="detail-row">
                     <span className="detail-label">
                       Rejection {formatQty(rejectionKg)} kg × ₹{formatMoney(totals.rejectionRate)}
-                      {totals.rejectionManual && <span className="sc-manual-tag" title={`Returns total: ${formatQty(subcontract.returnsRejectionStock || 0)} kg`}>edited</span>}
                     </span>
                     <span className="detail-value sc-red">- ₹{formatMoney(rejectionAmount)}</span>
                   </div>
@@ -378,7 +373,7 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
             </div>
 
             {/* RETURN Details (List) */}
-            {subReturns.length > 0 ? (
+            {subReturns.length > 0 || periodRejections.length > 0 ? (
               <div className="crome-detail-block return-block">
                 <button
                   type="button"
@@ -386,7 +381,10 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
                   onClick={() => setIsExpanded(!isExpanded)}
                   aria-expanded={isExpanded}
                 >
-                  <span className="sc-return-title">Return Details ({subReturns.length})</span>
+                  <span className="sc-return-title">
+                    Return Details ({subReturns.length})
+                    {periodRejections.length > 0 && ` · Rejections (${periodRejections.length})`}
+                  </span>
                   <span className="sc-expand-toggle">
                     {isExpanded ? 'Collapse' : 'Expand'}
                     <span className={`sc-chevron ${isExpanded ? 'expanded' : ''}`}>▾</span>
@@ -416,6 +414,11 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
                               </span>
                               <span className="detail-value">Net: {formatQty(retNet)}</span>
                             </div>
+                            {rejectionEditNotes(ret.rejectionEdits).map((note, i) => (
+                              <div key={i} className="detail-row">
+                                <span className="detail-label sc-edit-note">Rej: {note}</span>
+                              </div>
+                            ))}
                           </div>
                           <div className="sc-return-crome">
                             {retCromes ? (
@@ -450,6 +453,31 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
                         </div>
                       );
                     })}
+                    {periodRejections.map((rej) => (
+                      <div key={`rej-${rej.rejectionId}`} className="sc-return-row sc-rejection-row">
+                        <div className="sc-return-main">
+                          <div className="detail-row">
+                            <span className="sc-return-date">{formatDate(rej.rejectionDate)}</span>
+                            <span className="detail-value sc-red">Rejection: {formatQty(rej.rejectionStock)} {subcontract.unit}</span>
+                          </div>
+                          {rej.remark && (
+                            <div className="detail-row">
+                              <span className="detail-label sc-muted">{rej.remark}</span>
+                            </div>
+                          )}
+                          {rejectionEditNotes(rej.rejectionEdits).map((note, i) => (
+                            <div key={i} className="detail-row">
+                              <span className="detail-label sc-edit-note">{note}</span>
+                            </div>
+                          ))}
+                        </div>
+                        <div className="sc-row-actions">
+                          <button type="button" className="icon-button edit-button" onClick={() => setIsRejectionModalOpen(true)} title="Edit rejection">
+                            <img src={EditIcon} alt="Edit" className="icon-img" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 )}
 
@@ -496,7 +524,7 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
                 type="button"
                 className="return-record-button rejection-button"
                 onClick={() => setIsRejectionModalOpen(true)}
-                title="Set the rejected kg and its rate"
+                title="Rejections, their rate and history"
               >
                 <span>Rejection{orderRejectionKg > 0 ? ` · ${formatQty(orderRejectionKg)} kg` : ''}</span>
               </button>
@@ -525,7 +553,7 @@ const SubcontractingCard: React.FC<SubcontractingCardProps> = ({ subcontract, pe
         <RejectionModal
           subcontract={subcontract}
           onClose={() => setIsRejectionModalOpen(false)}
-          onSubmit={handleUpdateRejection}
+          onChanged={onRefresh}
         />
       )}
 
