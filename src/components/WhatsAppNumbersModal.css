@@ -1,0 +1,176 @@
+.wa-numbers-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1100;
+  padding: 16px;
+}
+
+.wa-numbers-dialog {
+  background: #fff;
+  border-radius: 14px;
+  width: min(560px, 100%);
+  max-height: 86vh;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 22px 18px;
+  box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+}
+
+.wa-numbers-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a365d;
+  margin: 0 0 6px;
+}
+
+.wa-numbers-subtitle {
+  font-size: 13px;
+  color: #64748b;
+  margin: 0 0 14px;
+  line-height: 1.5;
+}
+
+.wa-numbers-error {
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  margin: 0 0 10px;
+}
+
+.wa-numbers-list {
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.wa-numbers-empty {
+  padding: 18px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0;
+}
+
+.wa-numbers-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.wa-numbers-row:last-child {
+  border-bottom: none;
+}
+
+.wa-numbers-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1e293b;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.wa-numbers-input {
+  width: 170px;
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.wa-numbers-input:focus {
+  outline: 2px solid #90cdf4;
+  border-color: #3182ce;
+}
+
+.wa-numbers-input.invalid {
+  border-color: #dc2626;
+}
+
+.wa-numbers-save,
+.wa-numbers-close,
+.wa-numbers-open {
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wa-numbers-save {
+  min-width: 72px;
+  padding: 7px 12px;
+  border: none;
+  background: #2b6cb0;
+  color: #fff;
+}
+
+.wa-numbers-save:disabled {
+  background: #e2e8f0;
+  color: #94a3b8;
+  cursor: default;
+}
+
+.wa-numbers-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
+}
+
+.wa-numbers-close {
+  padding: 8px 18px;
+  border: 1px solid #cbd5e1;
+  background: #fff;
+  color: #334155;
+}
+
+.wa-numbers-open {
+  padding: 9px 14px;
+  border: 1px solid #25a35a;
+  background: #f0fdf4;
+  color: #15803d;
+}
+
+.wa-numbers-open:hover {
+  background: #dcfce7;
+}
+
+@media (max-width: 520px) {
+  .wa-numbers-row {
+    flex-wrap: wrap;
+  }
+  .wa-numbers-name {
+    flex-basis: 100%;
+  }
+  .wa-numbers-input {
+    flex: 1;
+    width: auto;
+  }
+}
+
+.wa-numbers-test {
+  padding: 7px 10px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #fff;
+  color: #334155;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.wa-numbers-test:disabled {
+  color: #94a3b8;
+  cursor: default;
+}
