@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
+
 import { createPortal } from 'react-dom';
 import { subcontractingApi } from '../api/subcontracting';
 import type { SubcontractingBySubcontractInfo } from '../types';
@@ -11,11 +12,14 @@ import './SubcontractPage.css';
 import DateInput from '../components/DateInput';
 import Pagination from '../components/Pagination';
 import { usePagedRows } from '../lib/usePagedRows';
+import WhatsAppNumbersModal from '../components/WhatsAppNumbersModal';
+import '../components/WhatsAppNumbersModal.css';
 
 const SubcontractPage: React.FC = () => {
   const [subcontractors, setSubcontractors] = useState<SubcontractingBySubcontractInfo[]>([]);
   const [filteredSubcontractors, setFilteredSubcontractors] = useState<SubcontractingBySubcontractInfo[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
+  const [showWhatsAppNumbers, setShowWhatsAppNumbers] = useState(false);
   const [searchBy, setSearchBy] = useState<'name' | 'item'>('name');
   const [loading, setLoading] = useState(true);
   const [selectedContractor, setSelectedContractor] = useState<string | null>(null);
@@ -123,7 +127,11 @@ const SubcontractPage: React.FC = () => {
           <h1 className="page-title">Subcontractors</h1>
           <p className="page-subtitle">Manage Subcontractors Data</p>
         </div>
+        <button type="button" className="wa-numbers-open" onClick={() => setShowWhatsAppNumbers(true)}>
+          WhatsApp Numbers
+        </button>
       </div>
+      {showWhatsAppNumbers && <WhatsAppNumbersModal kind="contractor" onClose={() => setShowWhatsAppNumbers(false)} />}
 
       <div className="subcontract-filters">
         <div className="subcontract-search">

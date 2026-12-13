@@ -10,6 +10,8 @@ import Loading from '../components/Loading';
 import { forgingInwardApi, forgingOutwardApi } from '../api/forging';
 import type { ForgingInward, ForgingOutward } from '../types';
 import DateInput from '../components/DateInput';
+import WhatsAppNumbersModal from '../components/WhatsAppNumbersModal';
+import '../components/WhatsAppNumbersModal.css';
 
 // Chart colours (validated categorical slots); net stock uses its own sign colours
 const COLOR_OUTWARD = '#2a78d6';
@@ -103,6 +105,7 @@ const ForgingPartyStockPage: React.FC = () => {
     const [inwards, setInwards] = useState<ForgingInward[]>([]);
     const [outwards, setOutwards] = useState<ForgingOutward[]>([]);
     const [loading, setLoading] = useState(true);
+    const [showWhatsAppNumbers, setShowWhatsAppNumbers] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [search, setSearch] = useState('');
     const [period, setPeriod] = useState<Period>('all');
@@ -289,7 +292,11 @@ const ForgingPartyStockPage: React.FC = () => {
                     <h1 className="page-title">Forging Party Stock</h1>
                     <p className="page-subtitle">Material lying with each forging party — wire sent (outward) minus material returned (inward)</p>
                 </div>
+                <button type="button" className="wa-numbers-open" onClick={() => setShowWhatsAppNumbers(true)}>
+                    WhatsApp Numbers
+                </button>
             </div>
+            {showWhatsAppNumbers && <WhatsAppNumbersModal kind="forging" onClose={() => setShowWhatsAppNumbers(false)} />}
 
             {error && <div className="ps-error">{error}</div>}
 

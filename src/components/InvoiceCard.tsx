@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { sendWhatsAppTest } from '../api/whatsappTest';
 import { format } from 'date-fns';
 import type { Invoice, BillingType } from '../types';
 import { InvoiceStatus, BillingType as BillingTypeEnum } from '../types';
@@ -118,6 +119,14 @@ const InvoiceCard: React.FC<InvoiceCardProps> = ({ invoice, billingType, onDelet
                 ) : (
                   <img src={DownloadIcon} alt="Download" className="icon-img" />
                 )}
+              </button>
+              <button
+                type="button"
+                className="icon-button whatsapp-test-button"
+                onClick={() => sendWhatsAppTest('INVOICE', { invoiceId: invoice.id })}
+                title="Send this invoice to a number you type, as a WhatsApp test"
+              >
+                WA
               </button>
               <button
                 type="button"
