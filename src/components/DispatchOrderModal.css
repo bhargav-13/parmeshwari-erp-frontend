@@ -186,8 +186,10 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 4px 16px;
-  height: 38px;
+  gap: 12px;
+  padding: 6px 16px;
+  /* Grows with long names and the "In stock" line instead of overlapping the next row */
+  min-height: 38px;
   background: var(--surface-muted);
   border: 1.5px solid var(--border);
   border-top: none;
