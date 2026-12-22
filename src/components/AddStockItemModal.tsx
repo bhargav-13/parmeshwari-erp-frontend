@@ -253,6 +253,8 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
   }, [initialData?.stockItemId, fixedFloor]);
 
   const calculateQuantityInPc = (quantityInKg: number, weightPerPc: number, unit: QuantityUnit): number => {
+    // Counted in pieces: the quantity is already the piece count
+    if (unit === QuantityUnit.PCS) return Math.floor(quantityInKg + 1e-9);
     if (weightPerPc === 0) return 0;
 
     // Convert weight per piece to kg if it's in grams
@@ -513,6 +515,10 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
 
       const dataToSubmit: StockItemRequest = {
         ...formData,
+        // Send the same piece count the form shows
+        quantityInPc: formData.quantityUnit === QuantityUnit.PCS || formData.weightPerPc > 0
+          ? calculateQuantityInPc(formData.quantityInKg, formData.weightPerPc, formData.quantityUnit)
+          : formData.quantityInPc,
         images: shouldSendImages,
       };
 
@@ -700,7 +706,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                   onChange={handleChange}
                   placeholder="eg : 2,000 kg"
                   className="form-input"
-                  step="0.01"
+                  step="any"
                   min="0"
                 />
               </div>
@@ -715,7 +721,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                     onChange={handleChange}
                     placeholder="Enter Pc. Weight"
                     className="form-input"
-                    step="0.001"
+                    step="any"
                     min="0"
                   />
                   <select
@@ -727,6 +733,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                   >
                     <option value={QuantityUnit.KG}>Kg</option>
                     <option value={QuantityUnit.GM}>Gm</option>
+                    <option value={QuantityUnit.PCS}>Pcs</option>
                   </select>
                 </div>
               </div>
@@ -739,7 +746,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                   type="number"
                   name="quantityInPc"
                   // Always shown from the kg and piece weight on screen, never a stored count
-                  value={formData.weightPerPc > 0 && formData.quantityUnit !== QuantityUnit.PCS
+                  value={formData.quantityUnit === QuantityUnit.PCS || formData.weightPerPc > 0
                     ? calculateQuantityInPc(formData.quantityInKg, formData.weightPerPc, formData.quantityUnit)
                     : formData.quantityInPc}
                   placeholder="Auto-calculated"
@@ -758,7 +765,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                   onChange={handleChange}
                   placeholder="Enter Price Per Kg."
                   className="form-input"
-                  step="0.01"
+                  step="any"
                   min="0"
                 />
               </div>
@@ -774,7 +781,7 @@ const AddStockItemModal: React.FC<AddStockItemModalProps> = ({
                   onChange={handleChange}
                   placeholder="Select Low Stock (Kg)"
                   className="form-input"
-                  step="0.01"
+                  step="any"
                   min="0"
                 />
               </div>

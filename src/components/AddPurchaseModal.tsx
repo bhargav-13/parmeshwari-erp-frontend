@@ -377,7 +377,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                 onChange={handleChallanChange}
                 placeholder="Enter amount deposited"
                 className="form-input"
-                step="0.01"
+                step="any"
                 min="0"
               />
             </div>
@@ -472,7 +472,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                         onFocus={(e) => e.target.select()}
                         placeholder="eg : 2,000 kg"
                         className="form-input"
-                        step="0.01"
+                        step="any"
                         min="0"
                         required
                       />
@@ -486,7 +486,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                         onFocus={(e) => e.target.select()}
                         placeholder="Enter rate per Kg"
                         className="form-input"
-                        step="0.01"
+                        step="any"
                         min="0"
                         required
                       />
@@ -503,7 +503,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                         onFocus={(e) => e.target.select()}
                         placeholder="Select Low Stock (Kg)"
                         className="form-input"
-                        step="0.01"
+                        step="any"
                         min="0"
                       />
                     </div>
@@ -560,7 +560,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                             onFocus={(e) => e.target.select()}
                             placeholder="Enter Pc. Weight"
                             className="form-input"
-                            step="0.001"
+                            step="any"
                             min="0"
                           />
                           <select

@@ -243,7 +243,7 @@ const InventoryUpdateModal: React.FC<InventoryUpdateModalProps> = ({
                     onChange={(e) => setPricePerKg(parseFloat(e.target.value) || 0)}
                     placeholder="Enter Price per Kg"
                     className="form-input"
-                    step="0.01"
+                    step="any"
                     min="0"
                     required
                     autoFocus
