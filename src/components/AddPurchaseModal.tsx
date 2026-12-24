@@ -61,11 +61,17 @@ const isStockType = (type: string) =>
   type === PurchaseInventoryType.GROUND_FLOOR || type === PurchaseInventoryType.FIRST_FLOOR;
 
 const calculateQuantityInPc = (quantityInKg: number, weightPerPc: number, unit: QuantityUnit): number => {
-  if (unit === QuantityUnit.PCS) return quantityInKg; // qty is already in pieces
+  if (unit === QuantityUnit.PCS) return Math.floor(quantityInKg + 1e-9); // qty is already in pieces
   if (weightPerPc === 0) return 0;
   const weightPerPcInKg = unit === QuantityUnit.GM ? weightPerPc / 1000 : weightPerPc;
-  return Math.floor(quantityInKg / weightPerPcInKg);
+  return Math.floor(quantityInKg / weightPerPcInKg + 1e-9);
 };
+
+// Pieces of this purchase, always worked out from what the form shows
+const piecesOf = (item: PurchaseItem): number =>
+  item.quantityUnit === QuantityUnit.PCS || (item.weightPerPc || 0) > 0
+    ? calculateQuantityInPc(item.qty || 0, item.weightPerPc || 0, item.quantityUnit || QuantityUnit.KG)
+    : item.quantityInPc || 0;
 
 const formatMoney = (v: number) =>
   v.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -243,8 +249,8 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
     };
     if (isStockType(item.inventoryType)) {
       payload.categoryId = item.categoryId;
-      payload.quantityInPc = item.quantityInPc;
-      payload.weightPerPc = item.weightPerPc;
+      payload.quantityInPc = piecesOf(item);
+      payload.weightPerPc = item.weightPerPc || 0;
       payload.quantityUnit = item.quantityUnit || QuantityUnit.KG;
     }
     return payload;
@@ -464,7 +470,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
 
                   <div className="form-row">
                     <div className="form-group">
-                      <label className="form-label">Quantity in Kg.*</label>
+                      <label className="form-label">{stock && item.quantityUnit === QuantityUnit.PCS ? 'Quantity in Pcs*' : 'Quantity in Kg.*'}</label>
                       <input
                         type="number"
                         value={item.qty}
@@ -478,7 +484,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                       />
                     </div>
                     <div className="form-group">
-                      <label className="form-label">Rate (per Kg)*</label>
+                      <label className="form-label">{stock && item.quantityUnit === QuantityUnit.PCS ? 'Rate (per Pc)*' : 'Rate (per Kg)*'}</label>
                       <input
                         type="number"
                         value={item.rate}
@@ -559,6 +565,8 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                             onChange={(e) => updateItem(item.key, 'weightPerPc', e.target.value)}
                             onFocus={(e) => e.target.select()}
                             placeholder="Enter Pc. Weight"
+                            disabled={item.quantityUnit === QuantityUnit.PCS}
+                            title={item.quantityUnit === QuantityUnit.PCS ? 'Not used for Pcs: the quantity is the piece count' : undefined}
                             className="form-input"
                             step="any"
                             min="0"
@@ -579,7 +587,7 @@ const AddPurchaseModal: React.FC<AddPurchaseModalProps> = ({
                         <label className="form-label">Quantity in Pc. (Auto-calculated)</label>
                         <input
                           type="number"
-                          value={item.quantityInPc || 0}
+                          value={piecesOf(item)}
                           placeholder="Auto-calculated"
                           className="form-input"
                           readOnly
