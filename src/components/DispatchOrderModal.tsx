@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import type { Order, StockItem, DispatchRequest, DispatchItem } from '../types';
+import { InventoryFloor } from '../types';
 import { stockItemApi } from '../api/inventory';
 import { ordersApi } from '../api/orders';
 import { todayLocal } from '../utils/format';
@@ -52,7 +53,14 @@ const DispatchOrderModal: React.FC<DispatchOrderModalProps> = ({ order, onClose,
         setStockItemsLoading(true);
         const items = await stockItemApi.getAllStockItems();
         // Skip malformed rows so one bad stock item can't break the drawer
-        setStockItems((Array.isArray(items) ? items : []).filter((item) => item && item.stockItemId != null));
+        const valid = (Array.isArray(items) ? items : []).filter((item) => item && item.stockItemId != null);
+        // Dispatch only from the order's own floor. Revoke keeps every item, so an older order
+        // dispatched from the other floor can still be put back.
+        setStockItems(
+          isRevoke || !order.orderFloor
+            ? valid
+            : valid.filter((item) => (item.inventoryFloor ?? InventoryFloor.GROUND_FLOOR) === order.orderFloor)
+        );
       } catch (err) {
         console.error('Failed to fetch stock items', err);
       } finally {
@@ -60,7 +68,7 @@ const DispatchOrderModal: React.FC<DispatchOrderModalProps> = ({ order, onClose,
       }
     };
     fetchStockItems();
-  }, []);
+  }, [isRevoke, order.orderFloor]);
 
   useEffect(() => {
     if (order.products && order.products.length > 0 && stockItems.length > 0) {
